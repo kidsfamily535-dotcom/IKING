@@ -55,6 +55,13 @@ const J:Record<'ar'|'en',{lead:string;badge:Record<K,string>;st:[string,string,K
   st:[['Understand the request','I understand your trip in your own words.','live'],['Options','Indicative options with estimated prices.','live'],['Team and operator approval','They confirm availability and the final price, and nothing is sent without a person approving it.','live'],['Airport, documents and ground','Information from approved sources. Ground transport and meet-and-greet are "being added" and not promised.','grow'],['Monitoring and weather','I watch your trip and alert you to changes.','trial'],['Trip day','Follow-up and coordination with the team.','hand'],['After the trip','Follow-up on your feedback and preferences for next time.','soon']],
   foot:'Badges show the real status today.',next:'Next step: tell me your trip and I will start with step one.'}};
 const Eye=({c='currentColor'}:{c?:string})=><svg viewBox="0 0 48 30" fill="none" stroke={c} strokeWidth="2" aria-hidden="true"><path d="M3 15S11 3 24 3s21 12 21 12-8 12-21 12S3 15 3 15z"/><circle cx="24" cy="15" r="6.5"/><circle cx="24" cy="15" r="2.6" fill={c}/></svg>;
+// رفيق العالمي (v19): الزائر الذي يكتب بلغة غير العربية والإنجليزية فقط يمرّ على البوابة rafiq-chat-v19. العربي والإنجليزي (وأي نص غير واضح) يبقون على المسار الحالي بلا أي تغيير.
+// الفحص متحفّظ عن قصد: لو شككنا نبقى على المسار القديم، والبوابة نفسها تمرّر العربي والإنجليزي كما هما.
+const OTHER_SCRIPT=/[Ͱ-ϿЀ-ӿ֐-׿ऀ-෿฀-๿぀-ヿ一-鿿가-힯]/;
+const PERSIAN_URDU=/[پچژگکیٹڈڑںےہ]/;
+const LATIN_ACCENT=/[À-ɏ]/;
+const LATIN_OTHER=/\b(bonjour|merci|nous|vous|pour|avec|demain|hallo|bitte|ich|wir|und|nach|morgen|hola|quiero|necesito|mañana|ciao|vorrei|domani|olá|preciso|amanhã|merhaba|lütfen|yarın)\b/i;
+const useV19=(t:string)=>OTHER_SCRIPT.test(t)||PERSIAN_URDU.test(t)||(!/[؀-ۿ]/.test(t)&&(LATIN_ACCENT.test(t)||LATIN_OTHER.test(t)));
 export default function RafiqChat(){
  const {lang}=useI18n(),T=D[lang==='ar'?'ar':'en'];
  const [open,setOpen]=useState(false),[msgs,setMsgs]=useState<Msg[]>([]),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[menu,setMenu]=useState<string|null>(null);
@@ -78,8 +85,11 @@ export default function RafiqChat(){
   try{
    // V18 أولًا؛ لو فشلت لأي سبب غير حدّ الاستخدام (429) نرجع للدالة القديمة بدل أن نترك العميل بلا رد.
    const body={text:v,history:prior,website:''};
-   let {data,error}=await sb.functions.invoke('rafiq-chat-v18',{body});
-   if(error&&(error as any)?.context?.status!==429){const fb=await sb.functions.invoke('rafiq-chat',{body});data=fb.data;error=fb.error}
+   let data:any=null,error:any=null,done=false;
+   // لغات أخرى: البوابة v19 أولًا (تترجم وتمرّ على نفس قواعد الأمان). لو فشلت لغير حدّ الاستخدام نكمل المسار الحالي.
+   if(useV19(v)){const g=await sb.functions.invoke('rafiq-chat-v19',{body});if(!g.error||(g.error as any)?.context?.status===429){data=g.data;error=g.error;done=true}}
+   if(!done){const r=await sb.functions.invoke('rafiq-chat-v18',{body});data=r.data;error=r.error}
+   if(!done&&error&&(error as any)?.context?.status!==429){const fb=await sb.functions.invoke('rafiq-chat',{body});data=fb.data;error=fb.error}
    if(error){const code=(error as any)?.context?.status;setErr(code===429?T.limit:T.busy);return}
    const d=data as any;
    if(!d||typeof d.text!=='string'){setErr(T.err);return}
