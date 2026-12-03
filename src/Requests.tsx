@@ -80,7 +80,12 @@ ar:{ask:'أرسل العرض لصاحب القرار',askS:'رابط آمن بل
 en:{ask:'Send the offer to the decision-maker',askS:'Secure one-touch approval link',h:'Decision-maker link',lab:'Copy the link and send it any way you like',copy:'Copy link',copied:'Copied',
  note:'Approving through the link records a booking intent only, and we review it before any commitment with the operator. We do not send email automatically; you send the link.',
  exp:'Link expires',noAp:'Set the decision-maker and email in the Trip profile first.',err:'Could not issue the link. Try again.',new:'Issue a new link (cancels the old one)'}};
-function ApprovalBox({offerId,lang}:{offerId:string;lang:Lang}){
+const X:Record<'ar'|'en',Record<string,string>>={
+ar:{okH:'مؤكد الآن',okOffer:'السعر والتفاصيل المعروضة عليك من فريقنا',allOk:'تأكدت رحلتك',pendH:'بانتظار التأكيد',pendOp:'التأكيد النهائي من المشغّل لتوفر الطائرة وموعدها',pendPerm:'التصاريح وترتيبات المطار (إن لزمت): نتابعها مع المشغّل، ومش عليك',owner:'مسؤول طلبك',ownerV:'فريق iKing',copy:'انسخ ملخصًا للمدير',copied:'اتنسخ',rcv:'وصل طلبك',
+ sumH:'عرض طيران خاص',route:'المسار',date:'التاريخ',pax:'الركاب',cab:'الطائرة',price:'السعر',till:'صالح حتى',state:'الحالة',link:'رابط الموافقة',stPend:'عرض بانتظار القرار ثم تأكيد المشغّل، وليس حجزًا مؤكدًا',stConf:'مؤكدة'},
+en:{okH:'Confirmed now',okOffer:'The price and details our team presented to you',allOk:'Your flight is confirmed',pendH:'Awaiting confirmation',pendOp:"The operator's final confirmation of the aircraft and its timing",pendPerm:'Permits and airport arrangements (if needed): we follow them up with the operator, not you',owner:'Responsible for your request',ownerV:'The iKing team',copy:'Copy a summary for the decision-maker',copied:'Copied',rcv:'Request received',
+ sumH:'Private flight offer',route:'Route',date:'Date',pax:'Passengers',cab:'Aircraft',price:'Price',till:'Valid until',state:'Status',link:'Approval link',stPend:'Offer awaiting a decision, then operator confirmation; not a confirmed booking',stConf:'Confirmed'}};
+function ApprovalBox({offerId,lang,onLink}:{offerId:string;lang:Lang;onLink?:(l:string)=>void}){
  const t=AP[lang==='ar'?'ar':'en'];
  const [link,setLink]=useState(''),[exp,setExp]=useState(''),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[cp,setCp]=useState(false);
  const issue=async()=>{setBusy(true);setErr('');setCp(false);
@@ -88,7 +93,7 @@ function ApprovalBox({offerId,lang}:{offerId:string;lang:Lang}){
   setBusy(false);
   if(error||!data){setErr((error?.message??'').includes('approver')?t.noAp:t.err);return}
   const d=data as {token:string;expires_at:string};
-  setLink(`${location.origin}/?view=approve#t=${d.token}`);setExp(new Date(d.expires_at).toLocaleString(LOC[lang],{dateStyle:'medium',timeStyle:'short'}))};
+  const u=`${location.origin}/?view=approve#t=${d.token}`;setLink(u);onLink?.(u);setExp(new Date(d.expires_at).toLocaleString(LOC[lang],{dateStyle:'medium',timeStyle:'short'}))};
  const copy=async()=>{try{await navigator.clipboard.writeText(link);setCp(true)}catch{const i=document.getElementById('ap-url') as HTMLInputElement|null;i?.select()}};
  return <div className="ap">
   {!link?<Switch small busy={busy} disabled={busy} label={t.ask} sub={t.askS} onActivate={issue}/>
@@ -100,10 +105,14 @@ function ApprovalBox({offerId,lang}:{offerId:string;lang:Lang}){
  </div>;
 }
 
-function OfferCard({offer,route,t,lang,reload}:{offer:MyOffer;route:ReactNode;t:Record<string,string>;lang:Lang;reload:()=>Promise<void>}){
+function OfferCard({offer,route,t,lang,reload,base}:{offer:MyOffer;route:ReactNode;t:Record<string,string>;lang:Lang;reload:()=>Promise<void>;base:string}){
+ const x=X[lang==='ar'?'ar':'en'],[lk,setLk]=useState(''),[cpd,setCpd]=useState(false);
  const [step,setStep]=useState<''|'accept'|'decline'>(''),[why,setWhy]=useState(''),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[res,setRes]=useState('');
- const open=offer.status==='PRESENTED',till=new Date(offer.valid_until).toLocaleString(LOC[lang],{dateStyle:'medium',timeStyle:'short'});
- const decide=async(accept:boolean)=>{setBusy(true);setErr('');
+ const isConf=briefKind(offer.status)==='conf',open=offer.status==='PRESENTED',till=new Date(offer.valid_until).toLocaleString(LOC[lang],{dateStyle:'medium',timeStyle:'short'});
+ const copySum=async()=>{const nf=new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(offer.price);
+   const txt=[x.sumH,base,`${x.cab}: ${offer.cabin_label}`,`${x.price}: ${nf} ${offer.currency} (${offer.fees_included?t.incl:t.excl})`,`${x.till}: ${till}`,`${x.state}: ${isConf?x.stConf:x.stPend}`,lk?`${x.link}: ${lk}`:''].filter(Boolean).join('\n');
+   try{await navigator.clipboard.writeText(txt);setCpd(true)}catch{window.prompt(x.copy,txt)}};
+  const decide=async(accept:boolean)=>{setBusy(true);setErr('');
   const {error}=await sb.rpc('loop_customer_decide',{p_client_offer:offer.client_offer_id,p_accept:accept,p_reason:accept?null:(why.trim()||null)});
   setBusy(false);if(error){setErr(t.err);return}setRes(accept?t.accepted:t.declined);setStep('');await reload()};
  return <div className="rq-offer"><span className={`bf-rib${briefKind(offer.status)==='conf'?' o':''}`}>{briefLabel(offer.status,lang)}</span><p className="rt">{route}</p>
@@ -111,10 +120,16 @@ function OfferCard({offer,route,t,lang,reload}:{offer:MyOffer;route:ReactNode;t:
   <p className="rq-price" dir="ltr">{new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(offer.price)} <span>{offer.currency}</span></p>
   <p className="dim sm">{offer.fees_included?t.incl:t.excl}{offer.fees_note?<> · <bdi>{offer.fees_note}</bdi></>:null}</p>
   <TermsView coId={offer.client_offer_id}/>
+   <div className="rq-cf">
+    <p className="rq-cfh">{x.okH}</p><ul><li>{isConf?x.allOk:x.okOffer}</li><li>{offer.fees_included?t.incl:t.excl}</li></ul>
+    {!isConf&&<><p className="rq-cfh">{x.pendH}</p><ul><li>{x.pendOp}</li><li>{x.pendPerm}</li></ul></>}
+    <p className="dim sm">{x.owner}: {x.ownerV}</p>
+    <button type="button" className="g sm" onClick={copySum}>{cpd?x.copied:x.copy}</button>
+   </div>
   {open&&<p className="dim sm">{t.valid} {till}</p>}
   {!open&&<p className="dim">{t.acc}</p>}
   {res&&<div className="nt e" role="status">{res}</div>}{err&&<div className="nt" role="alert">{err}</div>}
-  {open&&!res&&step===''&&<ApprovalBox offerId={offer.client_offer_id} lang={lang}/>}
+  {open&&!res&&step===''&&<ApprovalBox offerId={offer.client_offer_id} lang={lang} onLink={setLk}/>}
   {open&&!res&&(step===''?<div className="act" style={{justifyContent:'center'}}><button onClick={()=>setStep('accept')}>{t.accept}</button><button className="g" onClick={()=>setStep('decline')}>{t.decline}</button></div>
    :step==='accept'?<><div className="nt e">{t.accNote}</div><div className="act" style={{justifyContent:'center'}}><button disabled={busy} onClick={()=>decide(true)}>{t.confirm}</button><button className="g" disabled={busy} onClick={()=>setStep('')}>{t.back}</button></div></>
    :<><div className="act"><input aria-label={t.why} placeholder={t.why} maxLength={300} value={why} onChange={e=>setWhy(e.target.value)}/></div><div className="act" style={{justifyContent:'center'}}><button className="g" disabled={busy} onClick={()=>decide(false)}>{t.decGo}</button><button className="g" disabled={busy} onClick={()=>setStep('')}>{t.back}</button></div></>)}
@@ -129,16 +144,19 @@ export default function Requests({airports,my,nm}:{airports:Airport[];my:My;nm:(
  const rq=(id:string)=>reqs.find(r=>r.id===id);
  const rt=(r:{origin_code:string|null;destination_code:string|null}|undefined)=>r&&r.origin_code&&r.destination_code?<Route from={nm(r.origin_code)} to={nm(r.destination_code)}/>:null;
  const del=async(id:string)=>{if(!window.confirm(t.cancelQ))return;setErr('');const {error}=await sb.rpc('cancel_travel_request',{p_id:id});if(error)setErr(t.err);await reload()};
- const none=loaded&&!reqs.length&&!offers.length;
+ const xl=lang==='ar'?'ar':'en',X2=X[xl];
+  const base=(id:string)=>{const r=rq(id);if(!r||!r.origin_code||!r.destination_code)return '';const dt=r.travel_date?new Date(r.travel_date).toLocaleDateString(LOC[lang],{dateStyle:'medium'}):'';
+   return `${X2.route}: ${nm(r.origin_code)} → ${nm(r.destination_code)}${dt?`\n${X2.date}: ${dt}`:''}${r.passengers?` · ${X2.pax}: ${r.passengers}`:''}`};
+  const none=loaded&&!reqs.length&&!offers.length;
  const head=live.length?t.offerH:reqs.length?t.reqH:t.askH;
  return <>
   <Glyph k={live.length?'star':reqs.length?'lens':'air'} s={64}/>
   <h2 className="big">{head}</h2>
   {sent&&<div className="nt e" role="status">{t.sent}</div>}
   {off&&<>{shown.length>1&&<BriefTicker loop={shown.length>=3} sel={Math.min(sel,shown.length-1)} onSel={setSel} fmt={v=>new Date(v).toLocaleString(LOC[lang],{dateStyle:'medium',timeStyle:'short'})} cards={shown.map(o=>({id:o.client_offer_id,route:rt(rq(o.request_id)),cabin:o.cabin_label,price:o.price,currency:o.currency,status:o.status,until:o.valid_until}))}/>}
-   <OfferCard key={off.client_offer_id} offer={off} route={rt(rq(off.request_id))} t={t} lang={lang} reload={reload}/></>}
+   <OfferCard key={off.client_offer_id} offer={off} route={rt(rq(off.request_id))} t={t} lang={lang} reload={reload} base={base(off.request_id)}/></>}
   {reqs.length>0&&<><p className="dim sm">{t.yours}</p><ul>{reqs.map(r=><li key={r.id}><span>{rt(r)}{r.travel_date?` · ${new Date(r.travel_date).toLocaleDateString(LOC[lang],{dateStyle:'medium'})}`:''}</span>
-   <b>{t[GROUP[r.loop_status]??'new']}</b>
+   <b>{t[GROUP[r.loop_status]??'new']}</b><span className="dim sm"> · {X2.rcv} {new Date(r.created_at).toLocaleString(LOC[lang],{dateStyle:'medium',timeStyle:'short'})}</span>
     <RequestTimeline group={GROUP[r.loop_status]??'new'} lang={lang}/>
    {!FINAL.has(r.loop_status)&&<button className="g sm" onClick={()=>del(r.id)}>{t.cancel}</button>}
    {!FINAL.has(r.loop_status)&&r.origin_code&&r.destination_code&&r.travel_date&&<FlexLegs requestId={r.id} nm={nm}/>}</li>)}</ul></>}

@@ -4,3 +4,8 @@
 .rq-price{font:400 clamp(40px,10vw,58px)/1 'Instrument Serif',Georgia,serif;color:var(--gold);margin:4px 0;letter-spacing:.02em}
 .rq-price span{font:12px 'JetBrains Mono',monospace;letter-spacing:.16em;color:var(--dim)}
 .rq-offer .nt{text-align:start;width:100%}
+
+.rq-cf{width:100%;text-align:start;border-top:1px solid rgba(218,166,84,.3);margin-top:6px;padding-top:10px;display:grid;gap:2px}
+.rq-cfh{margin:6px 0 2px;color:var(--gold);font-weight:600;font-size:14px}
+.rq-cf ul{margin:0;padding-inline-start:20px;list-style:disc;font-size:14px;line-height:1.7}
+.rq-cf button{justify-self:start;margin-top:8px}
