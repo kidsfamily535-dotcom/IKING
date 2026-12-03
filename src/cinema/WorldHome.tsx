@@ -9,7 +9,7 @@ import './worldhome.css';
 type S={a:Hub;b:Hub;km:number;st:number[];tot:number;m:number};
 const ROUTES=['JED-CAI','RUH-DXB','CAI-DXB','JED-RUH','DMM-DXB','RUH-CAI','DXB-LON','CAI-IST','JED-AMM','DXB-CDG','RUH-IST','DOH-CDG','JED-MED','AUH-RUH','KWI-DXB','RUH-LON','DXB-GVA','RUH-GVA','CAI-LON','CAI-CDG','DXB-TEB'];
 const T={
- ar:{h:'وين رحلتك؟',sub:'اكتبها بكلامك، أو اختر خطًا من الشريط تحت. العين تتابعها معك من أول الباب.',ph:'مثال: من جدة إلى القاهرة',go:'ابدأ',no:'لم أجد مدينتين واضحتين. جرّب: من جدة إلى القاهرة',sim:'رحلتك · محاكاة تقديرية',km:'كم',left:'المتبقي',eta:'وصول (توقيت الوجهة)',pause:'إيقاف',play:'تشغيل',again:'من الأول',close:'إغلاق',req:'اطلب هذه الرحلة',strip:'خطوط السير · شغّل خطًا لبدء المتابعة',more:'التفاصيل',less:'إخفاء',
+ ar:{h:'إلى أين؟',sub:'',ph:'مثال: من جدة إلى القاهرة',go:'ابدأ',no:'لم أجد مدينتين واضحتين. جرّب: من جدة إلى القاهرة',sim:'رحلتك · محاكاة تقديرية',km:'كم',left:'المتبقي',eta:'وصول (توقيت الوجهة)',pause:'إيقاف',play:'تشغيل',again:'من الأول',close:'إغلاق',req:'اطلب هذه الرحلة',strip:'خطوط السير · شغّل خطًا لبدء المتابعة',more:'التفاصيل',less:'إخفاء',
   stg:['الانتقال إلى المطار','الصالة والإجراءات','الإقلاع','التحليق','الهبوط','إلى وجهتك'],
   d:(A:string,B:string,s:S,left:number)=>[
    [`من مكانك في ${A} إلى المطار أو الـFBO — حوالي ${s.st[0]} دقيقة`,'النقل الأرضي: يؤكده موظف بشري|UNKNOWN'],
@@ -50,7 +50,7 @@ export default function WorldHome(){
   const size=()=>{D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;el.width=W*D;el.height=H*D;cx.setTransform(D,0,0,D,0,0);if(!simR.current){tg.s=defS();cam.s=tg.s}};size();addEventListener('resize',size);
   const P=(lo:number,la:number):number[]=>[W/2+cam.ox+(lo-cam.x)*cam.s,H/2+cam.oy-(MY(la)-MY(cam.y))*cam.s];
   const amb=Array.from({length:7},()=>{let a=HUBS[Math.random()*HUBS.length|0],b=a;while(b===a)b=HUBS[Math.random()*HUBS.length|0];return{a,b,t:Math.random(),v:.0006+Math.random()*.0008}});
-  let lastS:S|null=null;
+  let lastS:S|null=null,hv=0;
   // يضبط الكاميرا بحيث المسار كله يظهر في المساحة الفاضية فوق الكارت (موبايل) أو جنب الكارت (ديسكتوب).
   const fit=(s:S)=>{const dl=Math.abs(s.a.lon-s.b.lon),dh=Math.abs(MY(s.a.lat)-MY(s.b.lat));
    if(W<=760){const top=116,pe=pan.current,bot=pe?pe.getBoundingClientRect().top-14:H*.5,fh=Math.max(110,bot-top);
@@ -59,12 +59,13 @@ export default function WorldHome(){
   const frame=(now:number)=>{const s=simR.current;
    if(s!==lastS){lastS=s;if(s){tg.x=(s.a.lon+s.b.lon)/2;tg.y=(s.a.lat+s.b.lat)/2;fit(s)}else{tg.x=45;tg.y=27;tg.s=defS();tg.ox=0;tg.oy=0}}
    if(s&&W<=760)fit(s);
+   hv+=((s?1:0)-hv)*.05;
    for(const k of['x','y','s','ox','oy'] as const)cam[k]+=(tg[k]-cam[k])*.06;
    cx.clearRect(0,0,W,H);const g=cx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'#0e2b50');g.addColorStop(1,'#050e1f');cx.fillStyle=g;cx.fillRect(0,0,W,H);
    cx.strokeStyle='rgba(244,236,220,.04)';cx.lineWidth=1;cx.beginPath();for(let lo=-180;lo<=180;lo+=15){const x=P(lo,0)[0];cx.moveTo(x,0);cx.lineTo(x,H)}for(let la=-60;la<=80;la+=10){const y=P(0,la)[1];cx.moveTo(0,y);cx.lineTo(W,y)}cx.stroke();
    cx.beginPath();for(const r of land.current){let mnx=1e9,mxx=-1e9,mny=1e9;for(let i=0;i<r.length;i+=2){if(r[i]<mnx)mnx=r[i];if(r[i]>mxx)mxx=r[i];if(r[i+1]<mny)mny=r[i+1]}if(mny<-60)continue;if(P(mxx,0)[0]<-50||P(mnx,0)[0]>W+50)continue;
     for(let i=0;i<r.length;i+=2){const p=P(r[i],r[i+1]);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])}cx.closePath()}
-   cx.fillStyle='#12325a';cx.fill();cx.shadowColor='rgba(218,166,84,.35)';cx.shadowBlur=5;cx.strokeStyle='rgba(226,180,100,.5)';cx.lineWidth=.8;cx.stroke();cx.shadowBlur=0;
+   cx.globalAlpha=.16+.84*hv;cx.fillStyle='#12325a';cx.fill();cx.shadowColor='rgba(218,166,84,.35)';cx.shadowBlur=5;cx.strokeStyle='rgba(226,180,100,.5)';cx.lineWidth=.8;cx.stroke();cx.shadowBlur=0;cx.globalAlpha=1;
    {const d=new Date(),doy=(+d-Date.UTC(d.getUTCFullYear(),0,0))/864e5,dv=23.44*Math.sin(2*Math.PI*(doy-81)/365),dec=Math.sign(dv||1)*Math.max(.5,Math.abs(dv)),sl=-((d.getUTCHours()+d.getUTCMinutes()/60)-12)*15,R=Math.PI/180;
     const term=()=>{cx.beginPath();for(let lo=-180;lo<=180;lo+=3){const la=Math.atan(-Math.cos((lo-sl)*R)/Math.tan(dec*R))/R,p=P(lo,la);lo===-180?cx.moveTo(p[0],p[1]):cx.lineTo(p[0],p[1])}};
     term();const pe=dec>0?-84:84,e1=P(180,pe),e0=P(-180,pe);cx.lineTo(e1[0],e1[1]);cx.lineTo(e0[0],e0[1]);cx.closePath();cx.fillStyle='rgba(2,8,20,.45)';cx.fill();term();cx.strokeStyle='rgba(218,166,84,.25)';cx.stroke()}
@@ -85,7 +86,7 @@ export default function WorldHome(){
  return <div className="wh" dir={ar?'rtl':'ltr'}>
   <canvas ref={cv} aria-hidden="true"/>
   <header className="wh-top"><div className="wh-langs" role="group" aria-label="Language">{(['ar','en'] as const).map(l=><button key={l} type="button" className="wh-pill" aria-pressed={lang===l} lang={l} onClick={()=>setLang(l)}>{l==='ar'?'العربية':'English'}</button>)}</div><img src="/ijet-logo-light.png" alt="I JET" width="129" height="45"/></header>
-  <div className={`wh-hero${sim?' off':''}`}><h1>{c.h}</h1><p>{c.sub}</p><form className="wh-say" onSubmit={submit}><input value={say} onChange={e=>{setSay(e.target.value);setMsg('')}} placeholder={c.ph} maxLength={120} autoComplete="off" aria-label={c.ph}/><button type="submit">{c.go} {ar?'←':'→'}</button></form><div className="wh-msg" aria-live="polite">{msg}</div><p className="wh-note">{ar?'محاكاة تقديرية — لا يوجد مصدر حيّ متصل.':'Estimated simulation — no live source connected.'}</p></div>
+  <div className={`wh-hero${sim?' off':''}`}><h1>{c.h}</h1><form className="wh-say" onSubmit={submit}><input value={say} onChange={e=>{setSay(e.target.value);setMsg('')}} placeholder={c.ph} maxLength={120} autoComplete="off" aria-label={c.ph}/><button type="submit">{c.go} {ar?'←':'→'}</button></form><div className="wh-msg" aria-live="polite">{msg}</div><p className="wh-note">{ar?'محاكاة تقديرية — لا يوجد مصدر حيّ متصل.':'Estimated simulation — no live source connected.'}</p></div>
   <aside ref={pan} className={`wh-panel${sim?' on':''}${open?' open':''}`} aria-live="off">{sim&&det&&<>
    <div className="wh-mono">{c.sim}</div><div className="wh-rt" dir="ltr">{sim.a.iata} → {sim.b.iata}</div>
    <div className="wh-grid"><div className="wh-kpi"><b>{Math.round(sim.km)}</b><span>{c.km}</span></div><div className="wh-kpi"><b>{fm(left,!ar)}</b><span>{c.left}</span></div><div className="wh-kpi"><b>{eta}</b><span>{c.eta}</span></div></div>

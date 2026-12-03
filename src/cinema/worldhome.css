@@ -76,3 +76,8 @@
 .wh-foot a{color:rgba(244,236,220,.62);text-decoration:none;padding:4px 2px}
 .wh-foot a:hover,.wh-foot a:focus-visible{color:#e0ae5b;text-decoration:underline}
 @media(min-width:761px){.wh .rc-fab{bottom:calc(140px + env(safe-area-inset-bottom,0px))}}
+
+.wh-hero::before{content:'';position:absolute;inset:-70px -40px;z-index:-1;background:radial-gradient(ellipse at center,rgba(5,14,31,.8),rgba(5,14,31,0) 72%);pointer-events:none}
+.wh-hero h1{letter-spacing:.01em}
+.wh-hero h1::after{content:'';display:block;width:64px;height:1px;margin:16px auto 0;background:linear-gradient(90deg,transparent,#daa654,transparent)}
+.wh-hero .wh-say{margin-top:26px}
