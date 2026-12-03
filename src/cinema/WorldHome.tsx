@@ -9,7 +9,7 @@ import './worldhome.css';
 type S={a:Hub;b:Hub;km:number;st:number[];tot:number;m:number};
 const ROUTES=['JED-CAI','RUH-DXB','CAI-DXB','JED-RUH','DMM-DXB','RUH-CAI','DXB-LON','CAI-IST','JED-AMM','DXB-CDG','RUH-IST','DOH-CDG','JED-MED','AUH-RUH','KWI-DXB','RUH-LON','DXB-GVA','RUH-GVA','CAI-LON','CAI-CDG','DXB-TEB'];
 const T={
- ar:{h:'إلى أين؟',sub:'',ph:'مثال: من جدة إلى القاهرة',go:'ابدأ',no:'لم أجد مدينتين واضحتين. جرّب: من جدة إلى القاهرة',sim:'رحلتك · محاكاة تقديرية',km:'كم',left:'المتبقي',eta:'وصول (توقيت الوجهة)',pause:'إيقاف',play:'تشغيل',again:'من الأول',close:'إغلاق',req:'اطلب هذه الرحلة',strip:'خطوط السير · شغّل خطًا لبدء المتابعة',more:'التفاصيل',less:'إخفاء',
+ ar:{h:'إلى أين؟',sub:'',ph:'مثال: من جدة إلى القاهرة',go:'ابدأ',no:'لم أجد مدينتين واضحتين. جرّب: من جدة إلى القاهرة',sim:'رحلتك · تقديري',km:'كم',left:'المتبقي',eta:'وصول (توقيت الوجهة)',pause:'إيقاف',play:'تشغيل',again:'من الأول',close:'إغلاق',req:'اطلب هذه الرحلة',strip:'خطوط السير · شغّل خطًا لبدء المتابعة',more:'التفاصيل',less:'إخفاء',
   stg:['الانتقال إلى المطار','الصالة والإجراءات','الإقلاع','التحليق','الهبوط','إلى وجهتك'],
   d:(A:string,B:string,s:S,left:number)=>[
    [`من مكانك في ${A} إلى المطار أو الـFBO — حوالي ${s.st[0]} دقيقة`,'النقل الأرضي: يؤكده موظف بشري|UNKNOWN'],
@@ -18,7 +18,7 @@ const T={
    [`المسافة التقريبية ${Math.round(s.km)} كم · الزمن المتبقي على الوصول ${fm(left)}`,'محاكاة|SIM'],
    [`الاستعداد للهبوط في ${B}`,'الطقس والتراخيص تحتاج تأكيد|UNKNOWN'],
    [`النقل من المطار إلى وجهتك النهائية — حوالي ${s.st[5]} دقيقة`,'رحلة سعيدة. العين تراقب حتى آخر خطوة|EST']]},
- en:{h:'Where to?',sub:'Write your trip in your own words, or pick a route below. The Eye follows it with you from the front door.',ph:'e.g. from Jeddah to Cairo',go:'Start',no:'I couldn’t find two clear cities. Try: from Jeddah to Cairo',sim:'Your trip · estimated simulation',km:'km',left:'Remaining',eta:'Arrival (destination time)',pause:'Pause',play:'Play',again:'Restart',close:'Close',req:'Request this trip',strip:'Routes · switch one on to start following it',more:'Details',less:'Hide',
+ en:{h:'Where to?',sub:'Write your trip in your own words, or pick a route below. The Eye follows it with you from the front door.',ph:'e.g. from Jeddah to Cairo',go:'Start',no:'I couldn’t find two clear cities. Try: from Jeddah to Cairo',sim:'Your trip · estimated',km:'km',left:'Remaining',eta:'Arrival (destination time)',pause:'Pause',play:'Play',again:'Restart',close:'Close',req:'Request this trip',strip:'Routes · switch one on to start following it',more:'Details',less:'Hide',
   stg:['To the airport','Lounge & formalities','Take-off','In flight','Landing','To your destination'],
   d:(A:string,B:string,s:S,left:number)=>[
    [`From your place in ${A} to the airport or FBO — about ${s.st[0]} min`,'Ground transfer: confirmed by a human|UNKNOWN'],
@@ -83,10 +83,10 @@ export default function WorldHome(){
  const m=sim?.m??0;let i=0,acc=0;if(sim)for(;i<5&&m>=acc+sim.st[i];i++)acc+=sim.st[i];
  const left=sim?sim.tot-m:0,eta=sim?new Intl.DateTimeFormat(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{hour:'2-digit',minute:'2-digit',timeZone:sim.b.tz,hour12:false}).format(new Date(Date.now()+left*6e4)):'';
  const det=sim?c.d(nm(sim.a),nm(sim.b),sim,left)[i]:null,u3=sim?Math.min(1,Math.max(0,(m-acc)/sim.st[3])):0;
- return <div className="wh" dir={ar?'rtl':'ltr'}>
+ return <div className={`wh${sim?' sim':''}`} dir={ar?'rtl':'ltr'}><div className="wh-bg" aria-hidden/>
   <canvas ref={cv} aria-hidden="true"/>
   <header className="wh-top"><div className="wh-langs" role="group" aria-label="Language">{(['ar','en'] as const).map(l=><button key={l} type="button" className="wh-pill" aria-pressed={lang===l} lang={l} onClick={()=>setLang(l)}>{l==='ar'?'العربية':'English'}</button>)}</div><img src="/ijet-logo-light.png" alt="I JET" width="129" height="45"/></header>
-  <div className={`wh-hero${sim?' off':''}`}><h1>{c.h}</h1><form className="wh-say" onSubmit={submit}><input value={say} onChange={e=>{setSay(e.target.value);setMsg('')}} placeholder={c.ph} maxLength={120} autoComplete="off" aria-label={c.ph}/><button type="submit">{c.go} {ar?'←':'→'}</button></form><div className="wh-msg" aria-live="polite">{msg}</div><p className="wh-note">{ar?'محاكاة تقديرية — لا يوجد مصدر حيّ متصل.':'Estimated simulation — no live source connected.'}</p></div>
+  <div className={`wh-hero${sim?' off':''}`}><h1>{c.h}</h1><form className="wh-say" onSubmit={submit}><input value={say} onChange={e=>{setSay(e.target.value);setMsg('')}} placeholder={c.ph} maxLength={120} autoComplete="off" aria-label={c.ph}/><button type="submit">{c.go} {ar?'←':'→'}</button></form><div className="wh-msg" aria-live="polite">{msg}</div></div>
   <aside ref={pan} className={`wh-panel${sim?' on':''}${open?' open':''}`} aria-live="off">{sim&&det&&<>
    <div className="wh-mono">{c.sim}</div><div className="wh-rt" dir="ltr">{sim.a.iata} → {sim.b.iata}</div>
    <div className="wh-grid"><div className="wh-kpi"><b>{Math.round(sim.km)}</b><span>{c.km}</span></div><div className="wh-kpi"><b>{fm(left,!ar)}</b><span>{c.left}</span></div><div className="wh-kpi"><b>{eta}</b><span>{c.eta}</span></div></div>

@@ -84,3 +84,8 @@
 :root:not([data-theme="ivory"]) body{background:transparent}
 :root:not([data-theme="ivory"]) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
  background:linear-gradient(rgba(5,7,15,.38),rgba(5,7,15,.38)),url(/home/sunset-jet.jpg) 68% 50%/cover no-repeat}
+
+/* خلفية الطيران الخاص لصفحات العميل (الثيم الداكن فقط؛ لوحات الإدارة والمشغّل بدونها) */
+:root:not([data-theme="ivory"]):not([data-theme="desert"]) body.ph::before{content:'';position:fixed;inset:0;z-index:-2;background:#050e1f url(/bg/ijet-wide.webp) 60% 50%/cover no-repeat}
+:root:not([data-theme="ivory"]):not([data-theme="desert"]) body.ph::after{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,14,31,.82),rgba(5,14,31,.7) 45%,rgba(5,14,31,.9));pointer-events:none}
+@media(max-width:760px){:root:not([data-theme="ivory"]):not([data-theme="desert"]) body.ph::before{background-image:url(/bg/ijet-tall.webp);background-position:50% 35%}}

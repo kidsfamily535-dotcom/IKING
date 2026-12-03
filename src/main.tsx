@@ -3,4 +3,5 @@ import Admin from './admin/Admin';import ApproverLink from './ApproverLink';impo
 // ?view=cabin يفتح تجربة العميل (الكابينة والرادار التفاعلي).
 // ?house=royaljet أو ?house=jetex أو ?view=journeys يفتح نسخة منفصلة. بدونها يفتح التطبيق الأصلي.
 const Q=new URLSearchParams(location.search),H=Q.get('house');
+if(!['admin','panel','operator','desk','approve'].includes(Q.get('view')||''))document.body.classList.add('ph');
 createRoot(document.getElementById('root')!).render(<I18nProvider>{H==='royaljet'?<RoyalCut/>:H==='jetex'?<JetexCut/>:Q.get('view')==='journeys'?<JourneysCut/>:Q.get('view')==='operator'?<OperatorLink/>:Q.get('view')==='panel'?<OperatorPanel/>:Q.get('view')==='admin'?<Admin/>:Q.get('view')==='approve'?<ApproverLink/>:Q.get('view')==='desk'?<OperatorDesk/>:Q.get('view')==='watch'?<Watch/>:Q.get('view')==='discover'?<Discover/>:Q.get('view')==='think'?<Think/>:Q.get('view')==='radar'?<WorldHome/>:Q.get('view')==='cabin'?<Request/>:Q.get('view')==='trip'?<TripFile/>:Q.get('view')==='brief'?<BriefDemo/>:Q.get('view')==='ask'?<Ask/>:<App/>}</I18nProvider>);
