@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {type CityEvent} from '../data/cityEvents';
-import {loadSky,type Sky} from '../data/cityEventsLive';
+import {loadSky,trackCardClick,type Sky} from '../data/cityEventsLive';
 import './eventsky.css';
 // «سماء المناسبات»: تذاكر صعود تمر في شريط، كل واحدة تفتح «اطلب رحلتك» بنص جاهز يراجعه العميل. لا يُرسل شيء تلقائيًا.
 const DAY=864e5;
@@ -21,7 +21,7 @@ export default function EventSky({lang}:{lang:string}){
  const href=(e:CityEvent)=>'?view=ask&say='+encodeURIComponent(ar?`عاوز رحلة إلى ${nm(e.city)} لحضور ${e.ar} (${range(e)} ${e.from.slice(0,4)})`:`I need a flight to ${nm(e.city)} for ${e.en} (${range(e)} ${e.from.slice(0,4)})`);
  const loop=list.length>2;
  const ticket=(e:CityEvent,dup:boolean)=><li key={(dup?'d':'')+e.id} className={`es-t es-${hue(e.city)}${dup?' es-dup':''}`} aria-hidden={dup||undefined}>
-  <a className="es-go" href={href(e)} tabIndex={dup?-1:0} dir={ar?'rtl':'ltr'}>
+  <a className="es-go" href={href(e)} onClick={()=>trackCardClick(e,ar?'ar':'en')} tabIndex={dup?-1:0} dir={ar?'rtl':'ltr'}>
    <span className="es-stub"><b>{e.city}</b><small>{nm(e.city)}</small></span>
    <span className="es-body"><span className="es-when">{when(e)}</span><strong>{ar?e.ar:e.en}</strong><span className="es-date">{range(e)}</span></span>
    <span className="es-cta">{ar?'رتّب رحلتي':'Plan my flight'}</span>
