@@ -23,6 +23,7 @@
 .es a.es-go{--tint:#6d4a22;display:flex;width:340px;min-height:104px;border-radius:16px;overflow:hidden;text-decoration:none;color:#fbeed0;background:linear-gradient(120deg,var(--tint),rgba(5,17,30,.94) 68%);border:1px solid rgba(235,200,135,.4);transition:transform .25s,box-shadow .25s}
 .es a.es-go:hover,.es a.es-go:focus-visible{transform:translateY(-4px);box-shadow:0 14px 34px -8px rgba(226,179,99,.55)}
 .es-DXB a.es-go{--tint:#7a531f}.es-RUH a.es-go{--tint:#1f5a48}.es-CAI a.es-go{--tint:#6a2f36}
+.es-h0 a.es-go{--tint:#3b4a6b}.es-h1 a.es-go{--tint:#5a3b6b}.es-h2 a.es-go{--tint:#2f5560}.es-h3 a.es-go{--tint:#6b5a2f}
 .es-stub{position:relative;flex:none;width:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-inline-end:2px dashed rgba(235,200,135,.5)}
 .es-stub::before,.es-stub::after{content:"";position:absolute;inset-inline-end:-8px;width:14px;height:14px;border-radius:50%;background:#05111e}
 .es-stub::before{top:-8px}.es-stub::after{bottom:-8px}

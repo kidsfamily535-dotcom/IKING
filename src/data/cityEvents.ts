@@ -1,8 +1,10 @@
+// احتياطي فقط: الشريط يقرأ من قاعدة البيانات (city_events + event_cities)، وهذه القائمة تُستخدم لو فشل الاتصال.
 // فعاليات الشريط: قائمة يراجعها المالك. لا تُضاف فعالية بلا تاريخ ومصدر. المنتهية تختفي تلقائيًا.
 // آخر مراجعة للمصادر: 2026-12-05
-export type CityCode='RUH'|'DXB'|'CAI';
+export type CityCode=string;
 export type CityEvent={id:string;city:CityCode;ar:string;en:string;from:string;to:string;source:string};
-export const CITY:Record<CityCode,{ar:string;en:string}>={RUH:{ar:'الرياض',en:'Riyadh'},DXB:{ar:'دبي',en:'Dubai'},CAI:{ar:'القاهرة',en:'Cairo'}};
+export type CityNames=Record<string,{ar:string;en:string}>;
+export const CITY:CityNames={RUH:{ar:'الرياض',en:'Riyadh'},DXB:{ar:'دبي',en:'Dubai'},CAI:{ar:'القاهرة',en:'Cairo'}};
 export const EVENTS:CityEvent[]=[
  {id:'dsf',city:'DXB',ar:'مهرجان دبي للتسوق',en:'Dubai Shopping Festival',from:'2026-12-04',to:'2027-01-17',source:'https://www.visitdubai.com/en/festivals-and-events/dubai-shopping-festival'},
  {id:'cibf',city:'CAI',ar:'معرض القاهرة الدولي للكتاب',en:'Cairo International Book Fair',from:'2027-01-20',to:'2027-02-02',source:'https://cairoscene.com/News/Cairo-International-Book-Fair-Sets-January-2027-Dates'},
