@@ -4,6 +4,7 @@ import {HUBS,hub,dist,flightMin,type Hub} from '../cabin/geo';
 import {useWorld,waHub} from '../cabin/world';
 import {readTrip} from './ImageHome';
 import RafiqChat from './RafiqChat';
+import EventSky from './EventSky';
 import './worldhome.css';
 // الصفحة الرئيسية البديلة (?view=radar): خريطة العالم كرادار طيران + محاكاة الرحلة مرحلةً مرحلة. كل الأرقام تقدير وتُعلَّم بذلك.
 type S={a:Hub;b:Hub;km:number;st:number[];tot:number;m:number};
@@ -96,6 +97,7 @@ export default function WorldHome(){
    <div className="wh-card"><h3>{c.stg[i]}</h3><p>{det[0]}</p><p>{det[1].split('|')[0]}<span className="wh-tag">{det[1].split('|')[1]}</span></p>
     {i===3&&<div className="wh-tele"><span>ALT {Math.round(41000*Math.sin(Math.PI*Math.min(1,u3*1.15)))} FT</span><span>GS {Math.round(760+u3*20)} KM/H</span><span>SIM</span></div>}</div>
    <div className="wh-ctl"><button type="button" onClick={()=>{pausedR.current=!pausedR.current;setPaused(pausedR.current)}}>{paused?'▶ '+c.play:'⏸ '+c.pause}</button><button type="button" onClick={()=>{if(simR.current){simR.current.m=0;pausedR.current=false;setPaused(false)}}}>↺ {c.again}</button><button type="button" onClick={stop}>✕ {c.close}</button><a className="go" href={`?view=cabin&from=${sim.a.iata}&to=${sim.b.iata}`}>{c.req}</a></div></>}</aside>
+  <EventSky lang={lang}/>
   <div className="wh-strip"><div className="wh-mono">{c.strip}</div><div className="wh-track">{[0,1].flatMap(d=>chips.map(([a,b])=>{const on=sim?.a.iata===a.iata&&sim.b.iata===b.iata;return <button key={d+a.iata+b.iata} type="button" className={`wh-chip${on?' on':''}`} aria-pressed={on} onClick={()=>on?stop():start(a,b)}><span><b>{a.iata} → {b.iata}</b><small>{nm(a)} · {nm(b)}</small></span><i className="wh-sw"/></button>}))}</div></div>
   <footer className="wh-foot"><nav aria-label="Legal"><a href="/legal.html#privacy">{t('legal.privacy')}</a><a href="/legal.html#disclaimer">{t('legal.disclaimer')}</a><a href="/legal.html#terms">{t('legal.terms')}</a></nav></footer>
   <RafiqChat/>

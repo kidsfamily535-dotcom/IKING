@@ -1,0 +1,43 @@
+.es{--gold:#ebc887;--line:rgba(235,200,135,.28);--mute:rgba(247,234,208,.68);position:absolute;z-index:5;inset-inline:0;bottom:calc(136px + env(safe-area-inset-bottom,0px));color:#fbeed0;transition:opacity .5s,visibility .5s}
+.wh.sim .es{opacity:0;visibility:hidden}
+.es *{box-sizing:border-box}
+.es button{font:inherit;color:inherit}
+.es :focus-visible{outline:2px solid #ebc887;outline-offset:2px}
+.es h2{margin:0;font-weight:700}
+.es-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:0 28px 10px}
+.es .es-head h2{display:flex;align-items:center;gap:8px;font-size:1rem;color:var(--gold)}
+.es-head svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;animation:es-blink 6s infinite}
+.es-chips{display:flex;flex-wrap:wrap;gap:6px}
+.es .es-chips button{min-height:34px;padding:2px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(0,0,0,.4);font-size:.8rem;cursor:pointer}
+.es .es-chips button[aria-pressed=true]{background:linear-gradient(#f4ddab,#d9a452);color:#08192d;border-color:transparent}
+.es-view{position:relative;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+/* خط الرحلة: مسار منقّط تعبره طائرة */
+.es-view::before{content:"";position:absolute;top:7px;inset-inline:0;border-top:1px dashed rgba(235,200,135,.45)}
+.es-view::after{content:"✈";position:absolute;top:-3px;left:-24px;color:var(--gold);font-size:16px;text-shadow:0 0 12px #ebc887;animation:es-fly 16s linear infinite}
+.es .es-track{display:flex;width:max-content;list-style:none;padding:20px 0 6px;margin:0}
+.es:not(:has(.es-loop)) .es-view{overflow-x:auto}
+.es-loop{animation:es-run linear infinite}
+.es-view:hover .es-loop,.es-view:focus-within .es-loop,.es-paused .es-loop,.es-paused .es-view::after{animation-play-state:paused}
+.es-t{position:relative;padding:0 8px}
+.es-t::before{content:"";position:absolute;top:-17px;left:50%;width:9px;height:9px;margin-left:-5px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px 3px rgba(235,200,135,.65)}
+.es a.es-go{--tint:#6d4a22;display:flex;width:340px;min-height:104px;border-radius:16px;overflow:hidden;text-decoration:none;color:#fbeed0;background:linear-gradient(120deg,var(--tint),rgba(5,17,30,.94) 68%);border:1px solid rgba(235,200,135,.4);transition:transform .25s,box-shadow .25s}
+.es a.es-go:hover,.es a.es-go:focus-visible{transform:translateY(-4px);box-shadow:0 14px 34px -8px rgba(226,179,99,.55)}
+.es-DXB a.es-go{--tint:#7a531f}.es-RUH a.es-go{--tint:#1f5a48}.es-CAI a.es-go{--tint:#6a2f36}
+.es-stub{position:relative;flex:none;width:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-inline-end:2px dashed rgba(235,200,135,.5)}
+.es-stub::before,.es-stub::after{content:"";position:absolute;inset-inline-end:-8px;width:14px;height:14px;border-radius:50%;background:#05111e}
+.es-stub::before{top:-8px}.es-stub::after{bottom:-8px}
+.es-stub b{font-family:'Cormorant Garamond',serif;font-size:1.75rem;letter-spacing:.06em;color:var(--gold)}
+.es-stub small{font-size:.72rem;opacity:.85}
+.es-body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 14px}
+.es-when{font-size:.72rem;color:var(--gold)}
+.es-body strong{font-size:.98rem;line-height:1.4}
+.es-date{font-size:.76rem;opacity:.75}
+.es-cta{align-self:flex-end;margin:0 10px 10px;margin-inline-start:-4px;white-space:nowrap;font-size:.72rem;padding:3px 10px;border-radius:99px;border:1px solid rgba(235,200,135,.55)}
+.es-none,.es-foot{margin:0;padding:4px 28px;font-size:.68rem;color:var(--mute)}
+@keyframes es-run{to{transform:translateX(-50%)}}
+@keyframes es-fly{to{left:100%}}
+@keyframes es-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media(max-width:600px){.es-head{padding:0 16px 8px}.es-none,.es-foot{padding:4px 16px}.es a.es-go{width:300px;flex-wrap:nowrap}.es-stub{width:72px}.es-cta{display:none}}
+@media(prefers-reduced-motion:reduce){.es-dup{display:none}.es-view{overflow-x:auto!important}.es-view::after{display:none}}
+@media(min-width:761px){div.wh .rc-fab{bottom:calc(360px + env(safe-area-inset-bottom,0px))}}
+@media(max-height:700px){.es-foot,.es-head h2{display:none}.es a.es-go{min-height:84px}}
