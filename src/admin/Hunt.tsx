@@ -5,7 +5,7 @@ type It={route:string;when?:string;reason:string;confidence:string};
 type Rp={item_idx:number;reply:string;note:string|null;at:string};
 type Rep={id:string;status:string;report_date:string;items:It[];created_at:string;company:string;replies:Rp[]};
 type Co={id:string;name:string};
-const RL:Record<string,string>={INTERESTED:'مهتم',NOT_FIT:'مش مناسب',DETAILS:'عايز تفاصيل',HAVE_AIRCRAFT:'عنده طيارة متاحة'};
+const RL:Record<string,string>={INTERESTED:'مهتم',NOT_FIT:'مش مناسب',DETAILS:'عايز تفاصيل',HAVE_AIRCRAFT:'عنده طيارة متاحة',CONVERTED:'اتحوّلت لرحلة'};
 const CL:Record<string,string>={VERIFIED:'مؤكد',ESTIMATED:'تقديري',UNCONFIRMED:'غير مؤكد'};
 const SL:Record<string,string>={DRAFT:'مسودة',APPROVED:'معتمد',WITHDRAWN:'مسحوب'};
 const blank=():It=>({route:'',when:'',reason:'',confidence:'UNCONFIRMED'});
